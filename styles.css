@@ -231,7 +231,7 @@ h1 {
 
 /* ===== form ============================================================ */
 
-.signup { margin: 0; }
+.signup { margin: 2.1rem 0 0; }
 
 .signup label {
   display: block;
