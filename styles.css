@@ -358,3 +358,11 @@ body.is-locked { overflow: hidden; }
     animation: none !important;
   }
 }
+
+/* ===== short screens (small phones inside the Instagram browser) ======== */
+
+@media (max-height: 700px) {
+  .hero { margin-bottom: 16px; }
+  h1 { font-size: 2.1rem; }
+  .promise { margin-bottom: 1.3rem; }
+}
