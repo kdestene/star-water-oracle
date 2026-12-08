@@ -56,7 +56,7 @@ body::after {
 
 .hero {
   position: relative;
-  margin: 0 calc(var(--gutter) * -1) 26px;
+  margin: 0 calc(var(--gutter) * -1) 8px;
 }
 
 .scene {
@@ -64,8 +64,8 @@ body::after {
   width: 100%;
   height: auto;
   /* the foot of the cliff dissolves into the page rather than ending on a line */
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, .4) 84%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, .4) 84%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, .45) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, .45) 91%, transparent 100%);
 }
 
 /* the scene answers the pointer and the scroll, each layer by its own amount */
@@ -73,9 +73,6 @@ body::after {
 .layer-clouds,
 .layer-cliff,
 .layer-portal,
-.layer-pillars {
-  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
-}
 
 .layer-stars {
   transform: translate(calc(var(--mx, 0) * 9px), calc(var(--my, 0) * 6px + var(--scroll, 0) * 16px));
@@ -83,14 +80,8 @@ body::after {
 .layer-clouds {
   transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 9px + var(--scroll, 0) * 28px));
 }
-.layer-cliff {
-  transform: translate(calc(var(--mx, 0) * -5px), calc(var(--scroll, 0) * -7px));
-}
 .layer-portal {
-  transform: translate(calc(var(--mx, 0) * 5px), calc(var(--scroll, 0) * -12px));
-}
-.layer-pillars {
-  transform: translate(calc(var(--mx, 0) * -10px), calc(var(--scroll, 0) * -16px));
+  transform: translate(calc(var(--mx, 0) * 7px), calc(var(--scroll, 0) * -16px));
 }
 
 /* a few stars breathe */
@@ -102,9 +93,9 @@ body::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 7%;
-  width: 44%;
-  height: 26%;
+  bottom: 16%;
+  width: 48%;
+  height: 28%;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at 50% 64%, rgba(61,224,255,.34), rgba(61,224,255,.09) 46%, rgba(61,224,255,0) 74%);
   pointer-events: none;
@@ -115,26 +106,31 @@ body::after {
 .cloud-a { animation: drift-a 210s ease-in-out infinite alternate; }
 .cloud-b { animation: drift-b 260s ease-in-out infinite alternate; }
 .cloud-c { animation: drift-a 320s ease-in-out infinite alternate reverse; }
+.cloud-d { animation: drift-b 290s ease-in-out infinite alternate reverse; }
 
 @keyframes drift-a { from { transform: translateX(-16px); } to { transform: translateX(26px); } }
 @keyframes drift-b { from { transform: translateX(20px); } to { transform: translateX(-24px); } }
 
 /* the portal opens once, on load */
 .halo {
-  transform-origin: 195px 356px;
-  animation: open 2200ms cubic-bezier(.2,.7,.25,1) both,
-             breathe 9s ease-in-out 2200ms infinite alternate;
+  transform-origin: 195px 205px;
+  animation: open 2400ms cubic-bezier(.2,.7,.25,1) both,
+             breathe 10s ease-in-out 2400ms infinite alternate;
 }
-.portal, .portal-edge, .portal-edge-glow { transform-origin: 195px 420px; animation: widen 1800ms cubic-bezier(.2,.7,.25,1) both; }
+.portal, .portal-edge, .portal-edge-glow, .portal-ring {
+  transform-origin: 195px 205px;
+  animation: dilate 2000ms cubic-bezier(.2, .7, .25, 1) both;
+}
+.portal-ring { animation-duration: 2400ms; }
 
 @keyframes open {
   from { transform: scale(.25); opacity: 0; }
   60%  { opacity: 1; }
   to   { transform: scale(1); opacity: 1; }
 }
-@keyframes widen {
-  from { transform: scaleX(.12); opacity: .2; }
-  to   { transform: scaleX(1); opacity: 1; }
+@keyframes dilate {
+  from { transform: scale(.08); opacity: .15; }
+  to   { transform: scale(1); opacity: 1; }
 }
 @keyframes breathe {
   from { transform: scale(1); opacity: .82; }
@@ -145,7 +141,7 @@ body::after {
 .cards {
   position: absolute;
   left: 50%;
-  bottom: 2.2%;
+  bottom: 17.1%;
   transform: translateX(-50%) translate(calc(var(--mx, 0) * 22px), calc(var(--scroll, 0) * -30px));
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
   width: 46%;
@@ -336,7 +332,7 @@ footer a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   .page { max-width: 38rem; }
   .hero {
     max-width: 540px;
-    margin: 0 auto 34px;
+    margin: 0 auto 14px;
     /* the scene dissolves into the page instead of ending on an edge */
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
@@ -354,14 +350,13 @@ footer a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 /* ===== reduced motion: show the finished state, no animation =========== */
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud-a, .cloud-b, .cloud-c,
-  .halo, .portal, .portal-edge, .portal-edge-glow,
+  .cloud-a, .cloud-b, .cloud-c, .cloud-d,
+  .halo, .portal, .portal-edge, .portal-edge-glow, .portal-ring,
   .card, .twinkle {
     animation: none !important;
   }
 
-  .layer-stars, .layer-clouds, .layer-cliff,
-  .layer-portal, .layer-pillars, .cards {
+  .layer-stars, .layer-clouds, .layer-portal, .cards {
     transition: none !important;
   }
 }
