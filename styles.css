@@ -20,7 +20,12 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--night);
+  background-color: var(--night);
+  background-image:
+    radial-gradient(140% 50% at 50% 26%, rgba(42, 27, 77, .42), rgba(4, 5, 10, 0) 78%),
+    radial-gradient(110% 40% at 50% 62%, rgba(11, 30, 92, .2), rgba(4, 5, 10, 0) 82%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--silver);
   font-family: Karla, system-ui, -apple-system, sans-serif;
   font-size: 1rem;
@@ -54,35 +59,54 @@ body::after {
   margin: 0 calc(var(--gutter) * -1) 26px;
 }
 
-/* the foot of the cliff dissolves into the page */
-.hero::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 16%;
-  background: linear-gradient(to bottom, rgba(4,5,10,0), rgba(4,5,10,.6) 58%, var(--night));
-  pointer-events: none;
-  z-index: 4;
-}
-
 .scene {
   display: block;
   width: 100%;
   height: auto;
+  /* the foot of the cliff dissolves into the page rather than ending on a line */
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, .4) 84%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, .4) 84%, transparent 96%);
 }
+
+/* the scene answers the pointer and the scroll, each layer by its own amount */
+.layer-stars,
+.layer-clouds,
+.layer-cliff,
+.layer-portal,
+.layer-pillars {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+
+.layer-stars {
+  transform: translate(calc(var(--mx, 0) * 9px), calc(var(--my, 0) * 6px + var(--scroll, 0) * 16px));
+}
+.layer-clouds {
+  transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 9px + var(--scroll, 0) * 28px));
+}
+.layer-cliff {
+  transform: translate(calc(var(--mx, 0) * -5px), calc(var(--scroll, 0) * -7px));
+}
+.layer-portal {
+  transform: translate(calc(var(--mx, 0) * 5px), calc(var(--scroll, 0) * -12px));
+}
+.layer-pillars {
+  transform: translate(calc(var(--mx, 0) * -10px), calc(var(--scroll, 0) * -16px));
+}
+
+/* a few stars breathe */
+.twinkle { animation: twinkle 7s ease-in-out var(--t, 0s) infinite alternate; }
+@keyframes twinkle { from { opacity: .12; } to { opacity: .95; } }
 
 /* light from the portal washes over the foot of the cards */
 .hero::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 42%;
+  bottom: 7%;
+  width: 44%;
   height: 26%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 94%, rgba(61,224,255,.38), rgba(61,224,255,.1) 44%, rgba(61,224,255,0) 72%);
+  background: radial-gradient(ellipse at 50% 64%, rgba(61,224,255,.34), rgba(61,224,255,.09) 46%, rgba(61,224,255,0) 74%);
   pointer-events: none;
   z-index: 3;
 }
@@ -96,8 +120,12 @@ body::after {
 @keyframes drift-b { from { transform: translateX(20px); } to { transform: translateX(-24px); } }
 
 /* the portal opens once, on load */
-.halo { transform-origin: 195px 330px; animation: open 1900ms cubic-bezier(.2,.7,.25,1) both; }
-.portal, .portal-edge, .portal-edge-glow { transform-origin: 195px 400px; animation: widen 1500ms cubic-bezier(.2,.7,.25,1) both; }
+.halo {
+  transform-origin: 195px 356px;
+  animation: open 2200ms cubic-bezier(.2,.7,.25,1) both,
+             breathe 9s ease-in-out 2200ms infinite alternate;
+}
+.portal, .portal-edge, .portal-edge-glow { transform-origin: 195px 420px; animation: widen 1800ms cubic-bezier(.2,.7,.25,1) both; }
 
 @keyframes open {
   from { transform: scale(.25); opacity: 0; }
@@ -108,13 +136,18 @@ body::after {
   from { transform: scaleX(.12); opacity: .2; }
   to   { transform: scaleX(1); opacity: 1; }
 }
+@keyframes breathe {
+  from { transform: scale(1); opacity: .82; }
+  to   { transform: scale(1.07); opacity: 1; }
+}
 
 /* the three cards rise out of the portal */
 .cards {
   position: absolute;
   left: 50%;
-  bottom: 7%;
-  transform: translateX(-50%);
+  bottom: 5.7%;
+  transform: translateX(-50%) translate(calc(var(--mx, 0) * 22px), calc(var(--scroll, 0) * -30px));
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
   width: 36%;
   display: flex;
   align-items: flex-end;
@@ -136,18 +169,18 @@ body::after {
   border: 1px solid rgba(191, 230, 255, .3);
   border-radius: 3px;
   background: var(--night);
-  cursor: pointer;
   overflow: hidden;
   transform-origin: 50% 100%;
   transform: rotate(var(--rot)) translateY(var(--lift));
   box-shadow: 0 0 16px rgba(61, 224, 255, .22), 0 8px 18px rgba(4, 5, 10, .75);
-  animation: rise 1500ms cubic-bezier(.2,.7,.25,1) both;
-  animation-delay: var(--delay, 0ms);
+  animation:
+    rise 2200ms cubic-bezier(.2, .7, .25, 1) var(--delay, 0ms) both,
+    drift 7s ease-in-out var(--settled, 3s) infinite alternate;
 }
 
-.cards li:nth-child(1) .card { --rot: -11deg; --delay: 500ms; }
-.cards li:nth-child(2) .card { --rot: 0deg; --lift: -11%; --delay: 760ms; position: relative; z-index: 2; }
-.cards li:nth-child(3) .card { --rot: 11deg; --delay: 620ms; }
+.cards li:nth-child(1) .card { --rot: -11deg; --delay: 900ms; --settled: 3100ms; }
+.cards li:nth-child(2) .card { --rot: 0deg; --lift: -11%; --delay: 1700ms; --settled: 3900ms; position: relative; z-index: 2; }
+.cards li:nth-child(3) .card { --rot: 11deg; --delay: 1300ms; --settled: 3500ms; }
 
 .card img {
   display: block;
@@ -157,11 +190,13 @@ body::after {
   object-position: center;
 }
 
-.card:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
-
 @keyframes rise {
-  from { opacity: 0; transform: translateY(42%) scale(.82) rotate(calc(var(--rot) * .3)); }
+  from { opacity: 0; transform: translateY(46%) scale(.8) rotate(calc(var(--rot) * .25)); }
   to   { opacity: 1; transform: rotate(var(--rot)) translateY(var(--lift)); }
+}
+@keyframes drift {
+  from { transform: rotate(var(--rot)) translateY(var(--lift)); }
+  to   { transform: rotate(var(--rot)) translateY(calc(var(--lift) - 7px)); }
 }
 
 /* ===== words =========================================================== */
@@ -176,16 +211,19 @@ h1 {
   margin: 0 0 .4em;
 }
 
+.copy { text-align: center; }
+
 .promise {
   font-size: 1.1rem;
   line-height: 1.5;
   color: var(--silver);
-  margin: 0 0 2rem;
+  margin: 0 auto 2rem;
   max-width: 31ch;
 }
 
 .about {
-  margin: 2.25rem 0 0;
+  margin: 2.25rem auto 0;
+  max-width: 40ch;
   color: rgba(201, 206, 216, .82);
   font-size: .95rem;
   line-height: 1.7;
@@ -210,7 +248,11 @@ h1 {
   background: rgba(11, 30, 92, .38);
   border: 1px solid rgba(201, 206, 216, .4);
   border-radius: 2px;
-  padding: .85rem .9rem;
+  padding: .8rem .9rem;
+  display: block;
+  max-width: 19rem;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .signup input[type="email"]:focus-visible {
@@ -229,7 +271,10 @@ h1 {
   background: var(--cyan);
   border: none;
   border-radius: 2px;
-  padding: .9rem 1rem;
+  padding: .8rem 1rem;
+  display: block;
+  max-width: 19rem;
+  margin: .7rem auto 0;
   cursor: pointer;
 }
 
@@ -238,22 +283,20 @@ h1 {
 .signup button[disabled] { opacity: .55; cursor: default; }
 
 .note {
-  margin: .9rem 0 0;
+  margin: .9rem auto 0;
+  max-width: 34ch;
   font-size: .875rem;
   color: rgba(201, 206, 216, .72);
 }
 
 .message {
-  margin: .9rem 0 0;
+  margin: .9rem auto 0;
+  max-width: 34ch;
   font-size: .95rem;
   color: var(--ice);
 }
 .message:empty { display: none; }
-.message[data-state="error"] {
-  color: var(--silver);
-  border-left: 2px solid rgba(201, 206, 216, .5);
-  padding-left: .7rem;
-}
+.message[data-state="error"] { color: var(--silver); }
 
 /* honeypot: off screen for people, still there for robots */
 .hp {
@@ -267,6 +310,7 @@ h1 {
 /* ===== footer ========================================================== */
 
 footer {
+  text-align: center;
   margin-top: 3.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid rgba(201, 206, 216, .18);
@@ -284,47 +328,6 @@ footer a {
 
 footer a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 
-/* ===== card lightbox =================================================== */
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  background: rgba(4, 5, 10, .975);
-}
-
-.lightbox[hidden] { display: none; }
-
-.lightbox img {
-  max-width: min(92vw, 420px);
-  max-height: 82vh;
-  width: auto;
-  height: auto;
-  border: 1px solid rgba(191, 230, 255, .28);
-  border-radius: 3px;
-}
-
-.lightbox-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 44px;
-  height: 44px;
-  font-size: 1.9rem;
-  line-height: 1;
-  color: var(--silver);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.lightbox-close:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
-
-body.is-locked { overflow: hidden; }
 
 /* ===== wider screens =================================================== */
 
@@ -332,19 +335,18 @@ body.is-locked { overflow: hidden; }
   :root { --gutter: 32px; }
   .page { max-width: 38rem; }
   .hero {
-    max-width: 460px;
+    max-width: 540px;
     margin: 0 auto 34px;
     /* the scene dissolves into the page instead of ending on an edge */
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
   }
   .promise { font-size: 1.2rem; }
-  .signup button { width: auto; min-width: 11rem; }
 }
 
 @media (min-width: 1100px) {
   .page { max-width: 42rem; }
-  .hero { max-width: 520px; }
+  .hero { max-width: 620px; }
   h1 { font-size: 3.4rem; }
   .about { font-size: 1rem; }
 }
@@ -354,8 +356,13 @@ body.is-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .cloud-a, .cloud-b, .cloud-c,
   .halo, .portal, .portal-edge, .portal-edge-glow,
-  .card {
+  .card, .twinkle {
     animation: none !important;
+  }
+
+  .layer-stars, .layer-clouds, .layer-cliff,
+  .layer-portal, .layer-pillars, .cards {
+    transition: none !important;
   }
 }
 

@@ -1,4 +1,4 @@
-/* ===== Star Water Oracle — waitlist page ================================
+/* ===== The Star Water Oracle — waitlist page ============================
    Nothing here needs editing except THE CARDS list, immediately below.
 ========================================================================= */
 
@@ -25,67 +25,92 @@ const CARDS = [
 
 /* ===== below here: the working parts =================================== */
 
+const hero = document.getElementById('hero');
 const cardList = document.getElementById('cards');
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = document.getElementById('lightbox-img');
-const lightboxClose = document.getElementById('lightbox-close');
-let lastFocused = null;
+const stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* build the three cards */
+/* build the three cards. They are pictures, not buttons: nothing to click. */
 CARDS.slice(0, 3).forEach(function (card) {
   const li = document.createElement('li');
-  const button = document.createElement('button');
+  const frame = document.createElement('div');
   const img = document.createElement('img');
-
-  button.type = 'button';
-  button.className = 'card';
-  button.setAttribute('aria-label', 'Look closer: ' + card.alt);
+  frame.className = 'card';
   img.src = card.file;
   img.alt = card.alt;
-  img.loading = 'eager';
   img.decoding = 'async';
-
-  button.appendChild(img);
-  li.appendChild(button);
+  frame.appendChild(img);
+  li.appendChild(frame);
   cardList.appendChild(li);
-
-  button.addEventListener('click', function () {
-    openCard(card);
-  });
 });
 
-/* ===== lightbox ======================================================== */
+/* ===== the scene answers the pointer and the scroll ====================
+   Each layer of the doorway moves a different amount, so the sky sits far
+   back and the cards sit close. Switched off entirely for anyone who has
+   asked their device for less movement.
+========================================================================= */
 
-function openCard(card) {
-  lastFocused = document.activeElement;
-  lightboxImg.src = card.file;
-  lightboxImg.alt = card.alt;
-  lightbox.hidden = false;
-  document.body.classList.add('is-locked');
-  lightboxClose.focus();
+let pointerX = 0;
+let pointerY = 0;
+let scrolled = 0;
+let waiting = false;
+
+function paint() {
+  waiting = false;
+  hero.style.setProperty('--mx', pointerX.toFixed(3));
+  hero.style.setProperty('--my', pointerY.toFixed(3));
+  hero.style.setProperty('--scroll', scrolled.toFixed(3));
 }
 
-function closeCard() {
-  lightbox.hidden = true;
-  lightboxImg.src = '';
-  document.body.classList.remove('is-locked');
-  if (lastFocused) lastFocused.focus();
+function schedule() {
+  if (waiting) return;
+  waiting = true;
+  requestAnimationFrame(paint);
 }
 
-lightboxClose.addEventListener('click', closeCard);
+function onPointer(event) {
+  const box = hero.getBoundingClientRect();
+  pointerX = clamp((event.clientX - box.left) / box.width - 0.5);
+  pointerY = clamp((event.clientY - box.top) / box.height - 0.5);
+  schedule();
+}
 
-lightbox.addEventListener('click', function (event) {
-  if (event.target === lightbox) closeCard();
-});
+function onScroll() {
+  const box = hero.getBoundingClientRect();
+  scrolled = Math.min(Math.max(-box.top / box.height, 0), 1);
+  schedule();
+}
 
-document.addEventListener('keydown', function (event) {
-  if (lightbox.hidden) return;
-  if (event.key === 'Escape') closeCard();
-  /* keep the keyboard inside the open card */
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    lightboxClose.focus();
-  }
+function clamp(n) {
+  return Math.min(Math.max(n, -0.5), 0.5);
+}
+
+function rest() {
+  pointerX = 0;
+  pointerY = 0;
+  schedule();
+}
+
+function startMoving() {
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  window.addEventListener('pointerleave', rest, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
+function stopMoving() {
+  window.removeEventListener('pointermove', onPointer);
+  window.removeEventListener('pointerleave', rest);
+  window.removeEventListener('scroll', onScroll);
+  pointerX = 0;
+  pointerY = 0;
+  scrolled = 0;
+  paint();
+}
+
+if (!stillness.matches) startMoving();
+stillness.addEventListener('change', function (event) {
+  if (event.matches) stopMoving();
+  else startMoving();
 });
 
 /* ===== the email form ================================================== */
@@ -143,7 +168,7 @@ function show(text, state) {
 
 /* on success the fields step aside and the message stays */
 function done(text, state) {
-  emailField.closest('.signup').querySelectorAll('label, input[type="email"], button, .note')
+  form.querySelectorAll('label, input[type="email"], button, .note')
     .forEach(function (el) { el.hidden = true; });
   show(text, state);
 }
