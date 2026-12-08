@@ -64,8 +64,8 @@ body::after {
   width: 100%;
   height: auto;
   /* the foot of the cliff dissolves into the page rather than ending on a line */
-  -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, .45) 91%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, .45) 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 97%, transparent 100%);
 }
 
 /* the scene answers the pointer and the scroll, each layer by its own amount */
@@ -93,9 +93,9 @@ body::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 16%;
-  width: 48%;
-  height: 28%;
+  bottom: 20%;
+  width: 50%;
+  height: 26%;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at 50% 64%, rgba(61,224,255,.34), rgba(61,224,255,.09) 46%, rgba(61,224,255,0) 74%);
   pointer-events: none;
@@ -113,12 +113,12 @@ body::after {
 
 /* the portal opens once, on load */
 .halo {
-  transform-origin: 195px 205px;
+  transform-origin: 195px 300px;
   animation: open 2400ms cubic-bezier(.2,.7,.25,1) both,
              breathe 10s ease-in-out 2400ms infinite alternate;
 }
 .portal, .portal-edge, .portal-edge-glow, .portal-ring {
-  transform-origin: 195px 205px;
+  transform-origin: 195px 300px;
   animation: dilate 2000ms cubic-bezier(.2, .7, .25, 1) both;
 }
 .portal-ring { animation-duration: 2400ms; }
@@ -141,7 +141,7 @@ body::after {
 .cards {
   position: absolute;
   left: 50%;
-  bottom: 17.1%;
+  bottom: 23.5%;
   transform: translateX(-50%) translate(calc(var(--mx, 0) * 22px), calc(var(--scroll, 0) * -30px));
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
   width: 58%;
@@ -334,8 +334,8 @@ footer a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
     max-width: 540px;
     margin: 0 auto 14px;
     /* the scene dissolves into the page instead of ending on an edge */
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 13%, #000 87%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
   }
   .promise { font-size: 1.2rem; }
 }
