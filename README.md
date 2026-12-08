@@ -7,16 +7,22 @@ One page. It collects email addresses for the deck launch.
 Until this is done, the form shows the error message instead of signing anyone up.
 
 1. Go to kit.com and make a free account.
-2. In the left menu choose **Grow → Landing Pages & Forms**, then **New → Form → Inline**.
-3. Pick any plain design and save it. Name it "Star Water Oracle waitlist".
-4. Click **Publish**, then **Embed**, then the **HTML** tab.
-5. In the code you see, find the web address that looks like this:
-   `https://app.kit.com/forms/1234567/subscriptions`
-6. Open `index.html`, search for `CHANGE-FORM-ADDRESS`, and paste that address
-   between the quote marks after `action=`. Save.
-7. In Kit, turn on the spam honeypot under the form's **Settings → Incentive /
-   Spam** if it is offered. The page already sends a honeypot field called
-   `ck_honeypot`.
+2. In the left menu open **Audience growth → Landing Pages & Forms**.
+3. Click **+ New**, choose **Form**, then choose **Inline**.
+4. Pick any template. (Kit will not let you change the template later, but the
+   look does not matter here — this page uses its own design. Only the address
+   in step 7 is used.)
+5. Click the form's name to rename it "Star Water Oracle waitlist".
+6. Click **Save & Publish**, top right.
+7. Click **Embed**, top right, then the **HTML** tab. In the code, find the bit
+   that reads `action="..."`. The address inside the quote marks ends in
+   `/subscriptions`.
+8. Open `index.html`, search for `CHANGE-FORM-ADDRESS`, and paste that address
+   between the quote marks after `action=`. Save. Do not paste the rest of
+   Kit's code anywhere — only that one address is needed.
+
+The page already sends a honeypot field called `ck_honeypot`, so robots that
+fill it are dropped before anything is sent.
 
 ## Swapping the card pictures
 
