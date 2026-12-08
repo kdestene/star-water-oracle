@@ -145,10 +145,10 @@ body::after {
 .cards {
   position: absolute;
   left: 50%;
-  bottom: 5.7%;
+  bottom: 2.2%;
   transform: translateX(-50%) translate(calc(var(--mx, 0) * 22px), calc(var(--scroll, 0) * -30px));
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
-  width: 36%;
+  width: 46%;
   display: flex;
   align-items: flex-end;
   list-style: none;
