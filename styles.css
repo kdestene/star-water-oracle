@@ -181,7 +181,7 @@ h1 {
   line-height: 1.5;
   color: var(--silver);
   margin: 0 0 2rem;
-  max-width: 24ch;
+  max-width: 31ch;
 }
 
 .about {
